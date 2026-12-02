@@ -642,11 +642,24 @@ impl fmt::Display for Color {
 
 impl core::hash::Hash for Color {
     fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
-        self.r.to_bits().hash(state);
-        self.g.to_bits().hash(state);
-        self.b.to_bits().hash(state);
-        self.a.to_bits().hash(state);
+        // `Color` derives `PartialEq`, which uses `f32` equality. Since
+        // `0.0 == -0.0`, two colors that differ only in the sign of a zero
+        // channel compare equal and must therefore hash equally (the `Hash`
+        // contract: `a == b` implies `hash(a) == hash(b)`). Hashing the raw
+        // bits directly breaks this because `0.0` and `-0.0` have different
+        // bit patterns, so normalize signed zeros before hashing.
+        canonical_bits(self.r).hash(state);
+        canonical_bits(self.g).hash(state);
+        canonical_bits(self.b).hash(state);
+        canonical_bits(self.a).hash(state);
     }
+}
+
+/// Returns the bit pattern of `x` with `-0.0` normalized to `+0.0`, so that
+/// values that compare equal under `PartialEq` hash to the same bits.
+#[inline]
+fn canonical_bits(x: f32) -> u32 {
+    if x == 0.0 { 0 } else { x.to_bits() }
 }
 
 impl FromStr for Color {

@@ -286,3 +286,31 @@ fn const_fn() {
     const _: Color = A.interpolate_rgb(&C, 0.75);
     const _: Color = A.interpolate_hsv(&C, 0.75);
 }
+
+#[test]
+fn hash_matches_eq_for_signed_zero() {
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+
+    fn hash(c: &Color) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        c.hash(&mut hasher);
+        hasher.finish()
+    }
+
+    // `0.0 == -0.0`, so these colors compare equal and must hash equally.
+    let pos = Color::new(0.0, 0.0, 0.0, 1.0);
+    let neg = Color::new(-0.0, -0.0, -0.0, 1.0);
+    assert_eq!(pos, neg);
+    assert_eq!(hash(&pos), hash(&neg));
+
+    // A single negative-zero channel must not change the hash either.
+    let mixed = Color::new(-0.0, 0.0, 0.0, 1.0);
+    assert_eq!(pos, mixed);
+    assert_eq!(hash(&pos), hash(&mixed));
+
+    // Distinct colors should still hash distinctly here.
+    let other = Color::new(0.0, 0.0, 1.0, 1.0);
+    assert_ne!(pos, other);
+    assert_ne!(hash(&pos), hash(&other));
+}

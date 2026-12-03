@@ -87,6 +87,12 @@ fn absolute() {
         ["#40b55f", "hsl(2.371rad 48 48)"],
         ["#def575", "hsl(1.236rad 86 71)"],
         ["#15291d", "hsl(2.539rad 33 12)"],
+
+        // clamp of negative saturation to zero
+        ["#666666", "hsl(0 -50% 40%)"],
+        ["#999999", "hsl(30 -50% 60)"],
+        ["#666666", "hsl(0 -50 40%)"],
+        ["#999999", "hsl(30 -50 60)"],
     ];
 
     for [hex, s] in test_data {

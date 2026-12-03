@@ -651,7 +651,7 @@ fn parse_abs(s: &str) -> Result<Color, ParseColorError> {
                 // percentage is already scaled to 0..1 by parse_value.
                 let s = if s_pct { s } else { s / 100.0 };
                 let l = if l_pct { l } else { l / 100.0 };
-                return Ok(Color::from_hsla(h, s, l, alpha));
+                return Ok(Color::from_hsla(h, s.max(0.0), l, alpha));
             }
         }
         ParseColorError::InvalidHwb => {

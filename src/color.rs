@@ -507,7 +507,7 @@ impl Color {
         let l = FloatFmt(l);
         let a = FloatFmt(a);
         let b = FloatFmt(b);
-        opaque_display!("oklab({l} {a} {b}{})", AlphaFmt(alpha))
+        opaque_display!("oklab({l:.5} {a:.5} {b:.5}{})", AlphaFmt(alpha))
     }
 
     /// Get CSS `oklch()` color representation
@@ -516,7 +516,7 @@ impl Color {
         let l = FloatFmt(l);
         let c = FloatFmt(c);
         let h = FloatFmt(utils::normalize_angle(h.to_degrees()));
-        opaque_display!("oklch({l} {c} {h}{})", AlphaFmt(alpha))
+        opaque_display!("oklch({l:.5} {c:.5} {h}{})", AlphaFmt(alpha))
     }
 
     /// Get CSS `lab()` color representation

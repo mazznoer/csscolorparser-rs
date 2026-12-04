@@ -1,4 +1,4 @@
-use csscolorparser::parse;
+use csscolorparser::{Color, parse};
 
 #[test]
 fn in_out() {
@@ -165,5 +165,19 @@ fn invalid() {
 
     for s in test_data {
         assert!(parse(s).is_err(), "{s:?}");
+    }
+}
+
+#[test]
+fn round_trip() {
+    // CSS Color 4 (16.4): oklch() serialization must round-trip 8-bit sRGB
+    for r in (0..=255).step_by(17) {
+        for g in (0..=255).step_by(17) {
+            for b in (0..=255).step_by(17) {
+                let c = Color::from_rgba8(r, g, b, 255);
+                let s = c.to_css_oklch().to_string();
+                assert_eq!(c.to_rgba8(), parse(&s).unwrap().to_rgba8(), "{s:?}");
+            }
+        }
     }
 }

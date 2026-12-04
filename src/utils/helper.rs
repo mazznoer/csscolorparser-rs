@@ -100,8 +100,9 @@ impl fmt::Display for FloatFmt {
             return write!(f, "0");
         }
 
-        // Round to 3 decimal places
-        let t = (self.0 * 1000.0).round() / 1000.0;
+        // Round to the requested number of decimal places (default 3)
+        let p = 10f32.powi(f.precision().unwrap_or(3) as i32);
+        let t = (self.0 * p).round() / p;
 
         write!(f, "{t}")
     }

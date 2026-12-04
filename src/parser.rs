@@ -1,6 +1,6 @@
 use crate::utils::ParamParser;
-use crate::utils::remap;
 use crate::utils::{calc_angle, calc_value};
+use crate::utils::{normalize_angle, remap};
 use crate::utils::{parse_angle, parse_value};
 use crate::{Color, ParseColorError};
 
@@ -279,7 +279,12 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
             // h [0..360]
             // alpha [0..1]
             let [l, c, h, a] = color.to_lcha();
-            let variables = [("l", l), ("c", c), ("h", h.to_degrees()), ("alpha", a)];
+            let variables = [
+                ("l", l),
+                ("c", c),
+                ("h", normalize_angle(h.to_degrees())),
+                ("alpha", a),
+            ];
             if let (Some((l, l_pct)), Some((c, c_pct)), Some(h), Some((a, _))) = (
                 // lightness
                 calc_value(val1, &variables),
@@ -340,7 +345,12 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
             // h [0..360]
             // alpha [0..1]
             let [l, c, h, a] = color.to_oklcha();
-            let variables = [("l", l), ("c", c), ("h", h.to_degrees()), ("alpha", a)];
+            let variables = [
+                ("l", l),
+                ("c", c),
+                ("h", normalize_angle(h.to_degrees())),
+                ("alpha", a),
+            ];
             if let (Some((l, _)), Some((c, c_pct)), Some(h), Some((a, _))) = (
                 // lightness
                 calc_value(val1, &variables),

@@ -2,6 +2,10 @@
 
 ## [Unreleased](https://github.com/mazznoer/csscolorparser-rs/compare/v0.9.2...HEAD)
 
+### Fixed
+
+- `h` in relative `lch()` and `oklch()` is in the range `[0, 360)`, not `(-180, 180]`.
+
 ## [0.9.2]
 
 ### Added

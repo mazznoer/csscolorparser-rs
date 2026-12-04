@@ -167,7 +167,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                 let r = if r_pct { r } else { r / 255.0 };
                 let g = if g_pct { g } else { g / 255.0 };
                 let b = if b_pct { b } else { b / 255.0 };
-                return Ok(Color::new(r, g, b, a));
+                return Ok(Color::new(r, g, b, a.clamp(0.0, 1.0)));
             };
         }
         ParseColorError::InvalidHwb => {
@@ -188,7 +188,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
             ) {
                 let w = if w_pct { w } else { w / 100.0 };
                 let b = if b_pct { b } else { b / 100.0 };
-                return Ok(Color::from_hwba(h, w, b, a));
+                return Ok(Color::from_hwba(h, w, b, a.clamp(0.0, 1.0)));
             };
         }
         ParseColorError::InvalidHsl => {
@@ -209,7 +209,12 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
             ) {
                 let s = if s_pct { s } else { s / 100.0 };
                 let l = if l_pct { l } else { l / 100.0 };
-                return Ok(Color::from_hsla(h, s.clamp(0.0, 1.0), l.clamp(0.0, 1.0), a));
+                return Ok(Color::from_hsla(
+                    h,
+                    s.clamp(0.0, 1.0),
+                    l.clamp(0.0, 1.0),
+                    a.clamp(0.0, 1.0),
+                ));
             };
         }
         ParseColorError::InvalidHsv => {
@@ -230,7 +235,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
             ) {
                 let s = if s_pct { s } else { s / 100.0 };
                 let v = if v_pct { v } else { v / 100.0 };
-                return Ok(Color::from_hsva(h, s, v, a));
+                return Ok(Color::from_hsva(h, s, v, a.clamp(0.0, 1.0)));
             };
         }
         ParseColorError::InvalidLab => {
@@ -260,7 +265,12 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                 } else {
                     b
                 };
-                return Ok(Color::from_laba(l.clamp(0.0, 100.0), a, b, alpha));
+                return Ok(Color::from_laba(
+                    l.clamp(0.0, 100.0),
+                    a,
+                    b,
+                    alpha.clamp(0.0, 1.0),
+                ));
             };
         }
         ParseColorError::InvalidLch => {
@@ -286,7 +296,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                     l.clamp(0.0, 100.0),
                     c.max(0.0),
                     h.to_radians(),
-                    a,
+                    a.clamp(0.0, 1.0),
                 ));
             };
         }
@@ -316,7 +326,12 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                 } else {
                     b
                 };
-                return Ok(Color::from_oklaba(l.clamp(0.0, 1.0), a, b, alpha));
+                return Ok(Color::from_oklaba(
+                    l.clamp(0.0, 1.0),
+                    a,
+                    b,
+                    alpha.clamp(0.0, 1.0),
+                ));
             };
         }
         ParseColorError::InvalidOklch => {
@@ -341,7 +356,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                     l.clamp(0.0, 1.0),
                     c.max(0.0),
                     h.to_radians(),
-                    a,
+                    a.clamp(0.0, 1.0),
                 ));
             };
         }
@@ -365,7 +380,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                         // alpha
                         calc_value(val4, &variables),
                     ) {
-                        return Ok(Color::new(r, g, b, a));
+                        return Ok(Color::new(r, g, b, a.clamp(0.0, 1.0)));
                     };
                 }
                 ColorFunc::SrgbLinear => {
@@ -382,7 +397,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                         // alpha
                         calc_value(val4, &variables),
                     ) {
-                        return Ok(Color::from_linear_rgba(r, g, b, a));
+                        return Ok(Color::from_linear_rgba(r, g, b, a.clamp(0.0, 1.0)));
                     };
                 }
                 ColorFunc::A98Rgb => {
@@ -399,7 +414,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                         // alpha
                         calc_value(val4, &variables),
                     ) {
-                        return Ok(Color::from_a98_rgb(r, g, b, a));
+                        return Ok(Color::from_a98_rgb(r, g, b, a.clamp(0.0, 1.0)));
                     };
                 }
                 ColorFunc::DisplayP3 => {
@@ -416,7 +431,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                         // alpha
                         calc_value(val4, &variables),
                     ) {
-                        return Ok(Color::from_display_p3(r, g, b, a));
+                        return Ok(Color::from_display_p3(r, g, b, a.clamp(0.0, 1.0)));
                     };
                 }
                 ColorFunc::DisplayP3Linear => {
@@ -433,7 +448,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                         // alpha
                         calc_value(val4, &variables),
                     ) {
-                        return Ok(Color::from_display_p3_linear(r, g, b, a));
+                        return Ok(Color::from_display_p3_linear(r, g, b, a.clamp(0.0, 1.0)));
                     };
                 }
                 ColorFunc::ProphotoRgb => {
@@ -450,7 +465,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                         // alpha
                         calc_value(val4, &variables),
                     ) {
-                        return Ok(Color::from_prophoto_rgb(r, g, b, a));
+                        return Ok(Color::from_prophoto_rgb(r, g, b, a.clamp(0.0, 1.0)));
                     };
                 }
                 ColorFunc::Rec2020 => {
@@ -467,7 +482,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                         // alpha
                         calc_value(val4, &variables),
                     ) {
-                        return Ok(Color::from_rec2020(r, g, b, a));
+                        return Ok(Color::from_rec2020(r, g, b, a.clamp(0.0, 1.0)));
                     };
                 }
                 ColorFunc::XyzD50 => {
@@ -484,7 +499,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                         // alpha
                         calc_value(val4, &variables),
                     ) {
-                        return Ok(Color::from_xyz_d50(x, y, z, a));
+                        return Ok(Color::from_xyz_d50(x, y, z, a.clamp(0.0, 1.0)));
                     };
                 }
                 ColorFunc::XyzD65 => {
@@ -501,7 +516,7 @@ fn parse_all(s: &str, depth: usize) -> Result<Color, ParseColorError> {
                         // alpha
                         calc_value(val4, &variables),
                     ) {
-                        return Ok(Color::from_xyz_d65(x, y, z, a));
+                        return Ok(Color::from_xyz_d65(x, y, z, a.clamp(0.0, 1.0)));
                     };
                 }
             }

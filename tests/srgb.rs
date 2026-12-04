@@ -129,6 +129,10 @@ fn relative() {
         ["#bfa330", "color(from #fff srgb 75% 64% 19%)"],
         ["#2eed54", "color(from #fff srgb 18% 93% 33%)"],
 
+        // clamped alpha
+        ["#b3804d80", "color(from color(from color(srgb 0.7 0.5 0.3) srgb r g b / calc(alpha + 0.5)) srgb r g b / calc(alpha - 0.5))"],
+        ["#b3804d80", "color(from color(from color(srgb 0.7 0.5 0.3) srgb r g b / calc(alpha - 1.5)) srgb r g b / calc(alpha + 0.5))"],
+
         // keywords
         ["#bad455", "color(from #bad455 srgb r g b)"],
         ["#bad455", "color(from #bad455 srgb r g b / alpha)"],

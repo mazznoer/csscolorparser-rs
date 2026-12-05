@@ -138,12 +138,16 @@ fn parser() {
             "oklch(from #bad455 calc(l - 0.15) calc(c * 0.7) h)",
             "#8fa150",
         ],
+        // #7a6a9a has an OkLCh hue of about 299, so h / 2 is a green
+        ["oklch(from #7a6a9a l c calc(h / 2))", "#53805c"],
         // ---
         ["lab(from #bad455 l a b)", "#bad455"],
         ["lab(from #bad455 l a b / calc(alpha / 2))", "#bad45580"],
         // ---
         ["lch(from #bad455 l c h)", "#bad455"],
         ["lch(from #bad455 l c h / calc(alpha * 0.5))", "#bad45580"],
+        // #7a6a9a has an LCH hue of about 301, so h / 2 is a green
+        ["lch(from #7a6a9a l c calc(h / 2))", "#497c59"],
         // ---
         ["color(from #f00 srgb r g b)", "#ff0000"],
         ["color(from #f00 srgb r g b / 0.5)", "#ff000080"],

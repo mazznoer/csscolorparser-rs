@@ -5,6 +5,7 @@
 ### Fixed
 
 - `h` in relative `lch()` and `oklch()` is in the range `[0, 360)`, not `(-180, 180]`.
+- `to_css_oklab()` and `to_css_oklch()` print L, a, b and C with 5 decimal places, so the output parses back to the same color.
 
 ## [0.9.2]
 

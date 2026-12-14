@@ -10,6 +10,10 @@ use super::{linear_to_srgb, mul3, srgb_to_linear};
 // Inputs and outputs are gamma-encoded r, g, b components, nominal range 0.0..=1.0.
 // Both spaces use D65 white, so no chromatic adaptation is needed.
 //
+// CSS Color 4 (section 10.8) gives rec2020 a pure 2.4 gamma, the reference
+// EOTF of ITU-R BT.1886 (not the BT.2020 camera OETF), extended to negative
+// values by sign symmetry.
+//
 // `rec2020_to_srgb` can return values below 0 or above 1 for colours outside
 // the sRGB gamut. The result is not clipped, so the conversion stays invertible.
 
@@ -51,9 +55,6 @@ const REC2020_TO_SRGB: [[f32; 3]; 3] = [
     ],
 ];
 
-const BT2020_ALPHA: f32 = 1.099_296_826_809_44;
-const BT2020_BETA: f32 = 0.018_053_968_510_807;
-
 /// Convert gamma-encoded sRGB to gamma-encoded Rec.2020.
 pub(crate) fn srgb_to_rec2020(r: f32, g: f32, b: f32) -> [f32; 3] {
     let [r, g, b] = mul3(
@@ -73,21 +74,9 @@ pub(crate) fn rec2020_to_srgb(r: f32, g: f32, b: f32) -> [f32; 3] {
 }
 
 fn rec2020_decode(v: f32) -> f32 {
-    let a = v.abs();
-    let lin = if a < 4.5 * BT2020_BETA {
-        a / 4.5
-    } else {
-        ((a + BT2020_ALPHA - 1.0) / BT2020_ALPHA).powf(1.0 / 0.45)
-    };
-    lin.copysign(v)
+    v.abs().powf(2.4).copysign(v)
 }
 
 fn rec2020_encode(l: f32) -> f32 {
-    let a = l.abs();
-    let enc = if a < BT2020_BETA {
-        4.5 * a
-    } else {
-        BT2020_ALPHA * a.powf(0.45) - (BT2020_ALPHA - 1.0)
-    };
-    enc.copysign(l)
+    l.abs().powf(1.0 / 2.4).copysign(l)
 }

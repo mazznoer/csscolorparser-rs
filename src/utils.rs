@@ -61,6 +61,28 @@ pub(crate) const fn interp_angle_rad(a0: f32, a1: f32, t: f32) -> f32 {
     (a0 + t * delta + TAU) % TAU
 }
 
+// At or below this saturation or chroma a color has no hue of its own, see
+// https://www.w3.org/TR/css-color-4/#powerless
+pub(crate) const HSV_ACHROMATIC: f32 = 0.00001;
+pub(crate) const LCH_ACHROMATIC: f32 = 0.0015;
+
+// Interpolating from or to an achromatic color keeps the hue of the other color.
+// Takes and returns both hues, `c0` and `c1` are the saturation or chroma.
+#[inline]
+pub(crate) const fn fill_powerless_hue(
+    (h0, c0): (f32, f32),
+    (h1, c1): (f32, f32),
+    achromatic: f32,
+) -> (f32, f32) {
+    if c0 <= achromatic {
+        (h1, h1)
+    } else if c1 <= achromatic {
+        (h0, h0)
+    } else {
+        (h0, h1)
+    }
+}
+
 // Map t from range [a, b] to range [c, d]
 #[inline]
 pub(crate) const fn remap(t: f32, a: f32, b: f32, c: f32, d: f32) -> f32 {

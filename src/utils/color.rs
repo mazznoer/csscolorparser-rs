@@ -1,3 +1,6 @@
+#[cfg(not(feature = "std"))]
+use num_traits::float::Float as _;
+
 /// Wraps angle in degrees into `[0, 360)`. NaN becomes 0.
 pub(crate) const fn normalize_angle(h: f32) -> f32 {
     if h.is_nan() {
@@ -10,6 +13,16 @@ pub(crate) const fn normalize_angle(h: f32) -> f32 {
     } else {
         h
     }
+}
+
+// At or below this chroma a color has no hue of its own, see
+// https://www.w3.org/TR/css-color-4/#powerless
+pub(crate) const LCH_EPSILON: f32 = 0.0015;
+pub(crate) const OKLCH_EPSILON: f32 = 0.000004;
+
+/// Hue in radians of a color with chroma `c`, 0 if the color is achromatic.
+pub(crate) fn hue_from_ab(a: f32, b: f32, c: f32, epsilon: f32) -> f32 {
+    if c <= epsilon { 0.0 } else { b.atan2(a) }
 }
 
 /// Hue in degrees (`[0, 360)`) of an RGB color, given its max channel and

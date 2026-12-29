@@ -82,9 +82,10 @@ impl fmt::Display for AlphaFmt {
             return write!(f, " / 0");
         }
 
-        let t = (self.0.clamp(0.0, 1.0) * 100.0 + 0.5) as u8;
+        // Percentage with up to 3 decimal places, enough for any 8-bit alpha
+        let t = (self.0.clamp(0.0, 1.0) * 100_000.0).round() / 1000.0;
 
-        if t < 100 {
+        if t < 100.0 {
             write!(f, " / {t}%")
         } else {
             Ok(())

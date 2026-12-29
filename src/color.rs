@@ -487,8 +487,8 @@ impl Color {
     pub fn to_css_hsl(&self) -> impl fmt::Display + fmt::Debug + '_ {
         let [h, s, l, alpha] = self.to_hsla();
         let h = FloatFmt(h);
-        let s = (s * 100.0 + 0.5).floor();
-        let l = (l * 100.0 + 0.5).floor();
+        let s = FloatFmt(s * 100.0);
+        let l = FloatFmt(l * 100.0);
         opaque_display!("hsl({h} {s}% {l}%{})", AlphaFmt(alpha))
     }
 
@@ -496,8 +496,8 @@ impl Color {
     pub fn to_css_hwb(&self) -> impl fmt::Display + fmt::Debug + '_ {
         let [h, w, b, alpha] = self.to_hwba();
         let h = FloatFmt(h);
-        let w = (w * 100.0 + 0.5).floor();
-        let b = (b * 100.0 + 0.5).floor();
+        let w = FloatFmt(w * 100.0);
+        let b = FloatFmt(b * 100.0);
         opaque_display!("hwb({h} {w}% {b}%{})", AlphaFmt(alpha))
     }
 

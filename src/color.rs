@@ -572,6 +572,7 @@ impl Color {
     pub const fn interpolate_hsv(&self, other: &Color, t: f32) -> Self {
         let [h1, s1, v1, a1] = self.to_hsva();
         let [h2, s2, v2, a2] = other.to_hsva();
+        let (h1, h2) = utils::fill_powerless_hue((h1, s1), (h2, s2), utils::HSV_ACHROMATIC);
         Self::from_hsva(
             utils::interp_angle(h1, h2, t),
             s1 + t * (s2 - s1),
@@ -608,6 +609,7 @@ impl Color {
     pub fn interpolate_lch(&self, other: &Color, t: f32) -> Self {
         let [l1, c1, h1, alpha1] = self.to_lcha();
         let [l2, c2, h2, alpha2] = other.to_lcha();
+        let (h1, h2) = utils::fill_powerless_hue((h1, c1), (h2, c2), utils::LCH_ACHROMATIC);
         Self::from_lcha(
             l1 + t * (l2 - l1),
             c1 + t * (c2 - c1),

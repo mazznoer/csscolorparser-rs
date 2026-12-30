@@ -339,3 +339,38 @@ fn hash_matches_eq_for_signed_zero() {
     assert_ne!(pos, other);
     assert_ne!(hash(&pos), hash(&other));
 }
+
+#[test]
+fn css_output_round_trip() {
+    let c = Color::from_rgba8(127, 127, 127, 254);
+    assert_eq!(c.to_css_rgb().to_string(), "rgb(127 127 127 / 99.608%)");
+    assert_eq!(c.to_css_hsl().to_string(), "hsl(0 0% 49.804% / 99.608%)");
+    assert_eq!(
+        c.to_css_hwb().to_string(),
+        "hwb(0 49.804% 50.196% / 99.608%)"
+    );
+
+    // Whole percentages have no decimals
+    let c = Color::new(1.0, 0.0, 0.0, 0.5);
+    assert_eq!(c.to_css_hsl().to_string(), "hsl(0 100% 50% / 50%)");
+    assert_eq!(c.to_css_hwb().to_string(), "hwb(0 0% 0% / 50%)");
+
+    let steps = [0, 1, 2, 51, 76, 127, 128, 200, 253, 254, 255];
+    for r in steps {
+        for g in steps {
+            for b in steps {
+                for a in [0, 1, 127, 128, 254, 255] {
+                    let c = Color::from_rgba8(r, g, b, a);
+                    for s in [
+                        c.to_css_rgb().to_string(),
+                        c.to_css_hsl().to_string(),
+                        c.to_css_hwb().to_string(),
+                    ] {
+                        let parsed = csscolorparser::parse(&s).unwrap();
+                        assert_eq!(parsed.to_rgba8(), [r, g, b, a], "{s}");
+                    }
+                }
+            }
+        }
+    }
+}

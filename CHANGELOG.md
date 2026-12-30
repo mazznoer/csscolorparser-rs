@@ -7,6 +7,7 @@
 - `h` in relative `lch()` and `oklch()` is in the range `[0, 360)`, not `(-180, 180]`.
 - `to_css_oklab()` and `to_css_oklch()` print L, a, b and C with 5 decimal places, so the output parses back to the same color.
 - `color(rec2020 ...)` uses the 2.4 gamma transfer function from CSS Color 4, not the BT.2020 camera curve.
+- `to_css_hsl()`, `to_css_hwb()` and the alpha in all `to_css_*()` methods print percentages with up to 3 decimal places, so the output parses back to the same color.
 - `interpolate_hsv()` and `interpolate_lch()` from or to white, gray or black keep the hue of the other color.
 
 ## [0.9.2]

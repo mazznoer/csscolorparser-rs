@@ -263,6 +263,31 @@ fn interpolate() {
 }
 
 #[test]
+fn interpolate_achromatic() {
+    fn hex(c: Color) -> String {
+        c.to_css_hex().to_string()
+    }
+
+    let c = |s: &str| s.parse::<Color>().unwrap();
+
+    // white, gray and black have no hue, the hue of the other color is used
+    // expected values are from coloraide 'hsv' and 'lch' interpolation
+    let test_data = [
+        ("#ffffff", "#0000ff", "#8080ff", "#af89ff"),
+        ("#000000", "#0000ff", "#404080", "#221078"),
+        ("#777777", "#ffff00", "#bbbb5e", "#bcb85c"),
+        ("#808080", "#ffffff", "#c0c0c0", "#bdbdbd"),
+    ];
+    for (a, b, hsv, lch) in test_data {
+        let (a, b) = (c(a), c(b));
+        assert_eq!(hex(a.interpolate_hsv(&b, 0.5)), hsv);
+        assert_eq!(hex(b.interpolate_hsv(&a, 0.5)), hsv);
+        assert_eq!(hex(a.interpolate_lch(&b, 0.5)), lch);
+        assert_eq!(hex(b.interpolate_lch(&a, 0.5)), lch);
+    }
+}
+
+#[test]
 fn const_fn() {
     #![allow(dead_code)]
 

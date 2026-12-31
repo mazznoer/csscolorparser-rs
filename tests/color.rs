@@ -374,3 +374,33 @@ fn css_output_round_trip() {
         }
     }
 }
+
+#[test]
+fn achromatic_hue() {
+    for i in 0..=255 {
+        let c = Color::from_rgba8(i, i, i, 255);
+        assert_eq!(c.to_oklcha()[2], 0.0, "{c}");
+        assert_eq!(c.to_lcha()[2], 0.0, "{c}");
+    }
+
+    let white = Color::from_rgba8(255, 255, 255, 255);
+    assert_eq!(white.to_css_oklch().to_string(), "oklch(1 0 0)");
+
+    let test_data = [
+        ("oklch(from #fff 0.7 0.2 h)", "oklch(0.7 0.2 0)"),
+        ("oklch(from #808080 0.7 0.2 h)", "oklch(0.7 0.2 0)"),
+        ("lch(from #333 60 50 h)", "lch(60 50 0)"),
+    ];
+    for (a, b) in test_data {
+        let a = csscolorparser::parse(a).unwrap();
+        let b = csscolorparser::parse(b).unwrap();
+        assert_eq!(a.to_rgba8(), b.to_rgba8());
+    }
+
+    // The closest colors to gray keep their hue
+    for [r, g, b] in [[1, 0, 0], [128, 128, 127], [255, 254, 255]] {
+        let c = Color::from_rgba8(r, g, b, 255);
+        assert_ne!(c.to_oklcha()[2], 0.0, "{c}");
+        assert_ne!(c.to_lcha()[2], 0.0, "{c}");
+    }
+}

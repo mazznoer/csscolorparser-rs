@@ -406,7 +406,7 @@ impl Color {
     pub fn to_oklcha(&self) -> [f32; 4] {
         let [l, a, b, alpha] = self.to_oklaba();
         let c = (a * a + b * b).sqrt();
-        let h = b.atan2(a);
+        let h = utils::hue_from_ab(a, b, c, utils::OKLCH_EPSILON);
         [l, c, h, alpha]
     }
 
@@ -421,7 +421,7 @@ impl Color {
     pub fn to_lcha(&self) -> [f32; 4] {
         let [l, a, b, alpha] = self.to_laba();
         let c = (a * a + b * b).sqrt();
-        let h = b.atan2(a);
+        let h = utils::hue_from_ab(a, b, c, utils::LCH_EPSILON);
         [l, c, h, alpha.clamp(0.0, 1.0)]
     }
 
